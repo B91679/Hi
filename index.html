@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دریافت موقعیت مکانی</title>
+<style>
+body {
+    font-family: Tahoma, sans-serif;
+    background: #0f172a;
+    color: #e5e7eb;
+    text-align: center;
+    padding: 20px;
+}
+button {
+    background: #22c55e;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<h2>📍 دریافت موقعیت مکانی شما</h2>
+<p>با تأیید شما، موقعیت شما برای ارسال به Google Sheet ثبت می‌شود.</p>
+
+<button onclick="getLocation()">دریافت موقعیت</button>
+
+<div id="result" style="margin-top:20px;"></div>
+
+<script>
+// لینک Google Form که به Google Sheet وصل است
+const formURL = "https://docs.google.com/forms/d/e/1FAIpQLSc-jQJCaEn00vjI5VKA1LJLleCUl9DzDlMc0fD_wF9e-kRnjA/formResponse";
+
+// Entry ID های فرضی (با هر فرم واقعی جایگزین کن)
+const entryLat = "entry.111111";   // عرض جغرافیایی
+const entryLon = "entry.222222";   // طول جغرافیایی
+const entryAcc = "entry.333333";   // دقت GPS
+
+function getLocation() {
+    if (!navigator.geolocation) {
+        document.getElementById('result').innerHTML = "❌ GPS پشتیبانی نمی‌شود";
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(
+        function(pos) {
+            const lat = pos.coords.latitude;
+            const lon = pos.coords.longitude;
+            const acc = pos.coords.accuracy;
+
+            fetch(formURL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: 
+                    `${entryLat}=${encodeURIComponent(lat)}&` +
+                    `${entryLon}=${encodeURIComponent(lon)}&` +
+                    `${entryAcc}=${encodeURIComponent(acc)}`
+            });
+
+            document.getElementById('result').innerHTML = "✅ موقعیت شما ارسال شد";
+        },
+        function() {
+            document.getElementById('result').innerHTML = "❌ اجازه داده نشد";
+        },
+        { enableHighAccuracy: true }
+    );
+}
+</script>
+
+</body>
+</html>
